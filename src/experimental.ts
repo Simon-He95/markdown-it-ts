@@ -1,3 +1,4 @@
+export { type StockAstBuilder, tryParseStockAst } from './parse/ast_builder'
 export { parseStockFastAstJson } from './parse/stock_fast'
 export {
   clearParseDiagnostics,

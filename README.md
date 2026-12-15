@@ -221,6 +221,25 @@ const html = await md.renderAsync('# Hello World', {
 
 The main package entry already includes `render`, `renderAsync`, `renderInline`, `renderer`, and the advanced `withRenderer` helper. `markdown-it-ts/plugins/with-renderer` is also kept for custom/core-shaped instances; normal `markdown-it-ts` users do not need to call it.
 
+### Experimental direct AST construction
+
+Use `tryParseStockAst` from `markdown-it-ts/experimental` to build application nodes without allocating a Token array or serializing JSON. It handles single-line paragraphs separated by blank lines, ATX headings and simple space-separated strong, emphasis and code spans. It returns `null` when the input falls outside that subset.
+
+```ts
+import { tryParseStockAst } from 'markdown-it-ts/experimental'
+
+const blocks = tryParseStockAst('Hello **Vue**', {
+  text: value => ({ type: 'text', value }),
+  strong: value => ({ type: 'strong', value }),
+  emphasis: value => ({ type: 'emphasis', value }),
+  code: value => ({ type: 'code', value }),
+  paragraph: (raw, children) => ({ type: 'paragraph', raw, children }),
+  heading: (level, raw, children) => ({ type: 'heading', level, raw, children }),
+})
+```
+
+Callbacks must be pure because an unsupported later block can discard earlier results. The helper runs independently of MarkdownIt instances. Use the normal parser when plugins or custom rules are required, and when the helper returns `null`.
+
 ## Documentation
 
 - [Docs index](./docs/README.md) (architecture, plugin dev, streaming, perf)
